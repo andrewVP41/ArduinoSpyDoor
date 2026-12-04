@@ -20,7 +20,9 @@ char hexaKeys[ROWS][COLS] = {  //define the symbols on the buttons of the keypad
 byte rowPins[ROWS] = {9, 8, 7, 6}; //connect to the row pinouts of the keypad
 byte colPins[COLS] = {5, 4, 3, 2}; //connect to the column pinouts of the keypad
 Keypad customKeypad = Keypad( makeKeymap(hexaKeys), rowPins, colPins, ROWS, COLS); //initialize an instance of class NewKeypad
-int value = 0;
+unsigned long value = 0; // code typed so far
+byte digits = 0;         // number of digits typed
+const byte MAX_DIGITS = 6; // longer entries are rejected instead of overflowing
 char customKey = 0;
 int inc = 0; // number of incorrect tries
 int buz = 12; // the buzzer pin that alerts for two incorrect tries
@@ -78,13 +80,26 @@ void checkPCode(){
   {
     if ((customKey >= '0') && (customKey<='9'))  
     { 
-      value = value*10;  
-      value = value + customKey - '0';  
+      if (digits < MAX_DIGITS) {
+        value = value*10 + (customKey - '0');
+      }
+      if (digits <= MAX_DIGITS) digits++;   // one past the max marks the entry as too long
+    }
+
+    if(customKey == '*')  // clear the entry
+    {
+      value = 0;
+      digits = 0;
+      Serial.println("Entry cleared");
     }
 
     if(customKey =='#')
 
     {
+      if(digits > MAX_DIGITS) {
+        value = 0; // too long: count it as an incorrect attempt below
+      }
+
       if(value == 700){
         Serial.println("Welcome Spy");
         door.write(180);
@@ -111,8 +126,8 @@ void checkPCode(){
         }
       }
       
-      Serial.println(value);
-      value=0;  //reset value once it is printed
+      value = 0;  // reset the entry; the code itself is not echoed to Serial
+      digits = 0;
       Serial.print( "Spies : ");
       Serial.print( spy );
       Serial.print( " Analysts : ");

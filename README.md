@@ -1,8 +1,25 @@
 # ArduinoSpyDoor
-Automated entryway for a secretive spy organization
+Automated entryway for a secretive spy organization, built on an Arduino.
 
-A screen appears blank until someone approaches the "door"(servo) based on the person's distance from the “door”. A photometer is used to detect the person's distance from the door 
-It then displays a “Welcome” message. Then the screen prompts them for an access code. There are 3 types of access codes: Spy (700), Analyst (314), Director (161). 
-After 2 incorect attempts, the system alerts those inside that there was an incorrect attempt. On the first try, a message is displayed on the screen, on the second try, a visual signal(Blinking red LED) is made inside HQ to alert them of a potential intruder. 
-Once the correct code is put in, the door opens
-The values of the sensor for the door, and the number of times each code is used is collected and printed it to a file.
+## How it works
+- **Open/closed switch:** a potentiometer sets whether the agency is open. When it's turned to "closed", the door ignores all input and the Serial monitor shows "Agency Closed".
+- **Arrival:** pressing the hidden button shows "Welcome! Enter your pin!" on the Serial monitor.
+- **Access codes:** the person enters a code on the 4×4 keypad and presses `#`. There are three roles: Spy, Analyst and Director. `*` clears the entry, and entries longer than 6 digits are rejected.
+- **Door:** a correct code turns the servo to open the door. A photoresistor detects the person walking through and closes the door behind them.
+- **Intruder alert:** every second incorrect attempt sounds a buzzer inside HQ.
+- **Logging:** after each attempt, the number of entries per role and the number of incorrect attempts are printed to the Serial monitor.
+
+## Hardware
+| Part | Pin |
+|---|---|
+| 4×4 matrix keypad | rows 9, 8, 7, 6 · columns 5, 4, 3, 2 |
+| Servo (door) | 11 |
+| Hidden button | 10 |
+| Buzzer | 12 |
+| Photoresistor | A0 |
+| Potentiometer (open/closed) | A1 |
+
+## Build
+Open `SPyDoor.ino` in the Arduino IDE, install the **Keypad** library (Library Manager), select your board and upload. Open the Serial monitor at 9600 baud.
+
+> The access codes are hardcoded for this demo. A real system would store them hashed in EEPROM and lock out after repeated failures.
